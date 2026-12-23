@@ -700,8 +700,10 @@ task.spawn(function()
         if not cutAt then
             error("Expected upstream ending was not found; refusing to run unpatched source")
         end
+        -- Keep the function's closing end, but omit the call to d().
+        -- Reanimation UI and methods are initialized before this function.
         source = string.sub(source, 1, cutAt - 1)
-            .. "\n-- d() intentionally not invoked: remote execution listener disabled.\n"
+            .. "\nend -- d() intentionally not called; remote listener disabled.\n"
 
         local chunk, compileError = loadstring(source, "UhhhhhhReanimate_Safe")
         if not chunk then error(compileError or "Could not compile reanimation source") end
