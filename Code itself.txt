@@ -707,7 +707,7 @@ end
 task.spawn(function()
     if statusLabel then statusLabel.Text = "Starting reanimation..." end
     local ok, err = pcall(function()
-        local source = game:HttpGet("https://raw.githubusercontent.com/Empeeer/Reanimation/main/V4.lua")
+        local source = game:HttpGet("https://raw.githubusercontent.com/sansuusilly/Animation-GUI/main/Reanimation/V4.lua")
         local chunk, compileError = loadstring(source)
         if not chunk then error(compileError or "Could not compile reanimation loader") end
         chunk()
