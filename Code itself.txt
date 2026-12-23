@@ -557,7 +557,7 @@ local function stopAnim()
             m.Transform = CFrame.identity
         end
     end
-    if statusLabel then statusLabel.Text = "● Idle" end
+    if statusLabel then statusLabel.Text = "Idle" end
 end
 
 local function playAnim(name)
@@ -568,7 +568,7 @@ local function playAnim(name)
     local duration  = kfs[#kfs].t
     local startTime = tick()
     activeAnim      = name
-    if statusLabel then statusLabel.Text = "▶ " .. name end
+    if statusLabel then statusLabel.Text = "Playing: " .. name end
 
     -- Cache motors; rebuild on respawn
     local motors = {}
@@ -633,7 +633,7 @@ do
     title.Size              = UDim2.new(1, -8, 1, 0)
     title.Position          = UDim2.new(0, 8, 0, 0)
     title.BackgroundTransparency = 1
-    title.Text              = "✦  ANIM GUI  ✦"
+    title.Text              = "ANIM GUI"
     title.TextColor3        = Color3.fromRGB(180, 120, 255)
     title.TextSize          = 13
     title.Font              = Enum.Font.GothamBold
@@ -644,7 +644,7 @@ do
     sl.Size              = UDim2.new(1, -12, 0, 16)
     sl.Position          = UDim2.new(0, 8, 0, 33)
     sl.BackgroundTransparency = 1
-    sl.Text              = "● Idle"
+    sl.Text              = "Idle"
     sl.TextColor3        = Color3.fromRGB(120, 110, 150)
     sl.TextSize          = 11
     sl.Font              = Enum.Font.Gotham
@@ -662,10 +662,10 @@ do
     layout.Padding   = UDim.new(0, 5)
 
     local BTNS = {
-        {"🎵  Caramelldansen",  "Caramelldansen",  Color3.fromRGB(175, 60, 255)},
-        {"👁  Mesmerizer",       "Mesmerizer",       Color3.fromRGB(50,  160, 255)},
-        {"📡  Internet Yamero", "Internet Yamero", Color3.fromRGB(255, 60,  140)},
-        {"⬛  Stop",             nil,                Color3.fromRGB(55,  50,  65) },
+        {"Caramelldansen",  "Caramelldansen",  Color3.fromRGB(175, 60, 255)},
+        {"Mesmerizer",       "Mesmerizer",       Color3.fromRGB(50,  160, 255)},
+        {"Internet Yamero", "Internet Yamero", Color3.fromRGB(255, 60,  140)},
+        {"Stop",             nil,                Color3.fromRGB(55,  50,  65) },
     }
 
     for i, bd in ipairs(BTNS) do
@@ -705,19 +705,18 @@ end
 --  A loader failure will no longer prevent the interface appearing.
 -- ============================================================
 task.spawn(function()
-    if statusLabel then statusLabel.Text = "● Starting reanimation..." end
+    if statusLabel then statusLabel.Text = "Starting reanimation..." end
     local ok, err = pcall(function()
-        local source = game:HttpGet("https://raw.githubusercontent.com/Empeeer/Reanimation/main/V4.lua
-")
+        local source = game:HttpGet("https://raw.githubusercontent.com/Empeeer/Reanimation/main/V4.lua")
         local chunk, compileError = loadstring(source)
         if not chunk then error(compileError or "Could not compile reanimation loader") end
         chunk()
     end)
     if not ok then
         warn("[AnimGUI] Reanimation loader failed: " .. tostring(err))
-        if statusLabel then statusLabel.Text = "● Loader error (see console)" end
+        if statusLabel then statusLabel.Text = "Loader error (see console)" end
         return
     end
     task.wait(3)
-    if statusLabel then statusLabel.Text = "● Ready" end
+    if statusLabel then statusLabel.Text = "Ready" end
 end)
