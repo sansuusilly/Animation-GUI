@@ -1,18 +1,16 @@
 --[[
-  AnimGUI_Reanimate.lua
-  Server-Side Animation GUI — integrates with Reanimate by MrY7zz
-  Uses baked CFrame keyframes, NO asset IDs, bypasses LoadAnimation entirely.
-  
-  HOW TO USE:
-    1. Paste the Reanimate settings block at the top of your script (as provided)
-    2. This entire script runs AFTER reanimate loads
-    3. A draggable GUI appears — click an animation to play, Stop to reset
+  Animation GUI + Uhhhhhh reanimation integration.
+  Uses baked CFrame keyframes and animates the visible reanimated clone.
 
-  HOW IT WORKS:
-    Reanimate creates a fake character the server sees while giving us full
-    control of the real character's Motor6Ds on the client. We drive those
-    Motor6Ds directly with Heartbeat, interpolating baked CFrame keyframes.
-    Zero server communication needed — fully client-side visual override.
+  HOW TO USE:
+    1. Run this script.
+    2. Open the Uhhhhhh reanimation menu and press Reanimate.
+    3. Use this GUI to play an animation or Stop to reset.
+
+  SECURITY:
+    The upstream reanimator's final d() startup call is deliberately disabled.
+    That call starts a WebSocket listener which can execute remote Lua code.
+    The reanimation implementation itself is retained.
 ]]
 
 -- Reanimation is loaded from the Uhhhhhh reanimator below.
