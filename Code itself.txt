@@ -15,30 +15,7 @@
     Zero server communication needed — fully client-side visual override.
 ]]
 
--- ============================================================
---  REANIMATE SETTINGS (edit as needed)
--- ============================================================
-if not game:IsLoaded() then game.Loaded:Wait() end
-
-local settings = _G
-settings["Use default animations"]            = true
-settings["Local character transparency level"] = 1
-settings["Disable character scripts"]          = true
-settings["Fake character should collide"]      = true
-settings["Parent real character to fake character"] = false
-settings["Respawn character"]                  = true
-settings["Instant respawn"]                    = false
-settings["Hide HumanoidRootPart"]              = false
-settings["PermaDeath fake character"]          = false
-settings["R15 Reanimate"]                      = false
-settings["Click Fling"]                        = false
-settings["Anti-Fling"]                         = true
-settings["Hide RootPart Distance"]             = CFrame.new(255, 255, 0)
-settings["Allow tool equipping"]               = true
-settings["Client sided display mode"]          = 2 -- Display the fake character instead of the invisible real character
-settings["Fallback prompt"]                    = true
-settings["Respawn mode"]                       = "ServerBreakJoints"
-settings["Names to exclude from transparency"] = {}
+-- Reanimation is loaded from the Uhhhhhh reanimator below.
 
 -- ============================================================
 --  ANIMATION DATA (baked CFrame keyframes — no asset IDs)
@@ -491,6 +468,14 @@ local RunService = game:GetService("RunService")
 
 local LP = Players.LocalPlayer
 
+-- Uhhhhhh exposes the visible reanimated clone here. LP.Character is hidden.
+local function getAnimationCharacter()
+    local api = _G.Uhhhhhh
+    local character = api and api.Character
+    if character and character.Parent then return character end
+    return nil
+end
+
 -- R6 Pose name → Motor6D name mapping
 local JOINT_MAP = {
     ["HumanoidRootPart"] = "RootJoint",
@@ -551,7 +536,7 @@ local statusLabel  = nil  -- set after GUI builds
 local function stopAnim()
     activeAnim = nil
     if activeConn then activeConn:Disconnect(); activeConn = nil end
-    local char = LP.Character
+    local char = getAnimationCharacter()
     if char then
         for _, m in next, buildMotors(char) do
             m.Transform = CFrame.identity
@@ -575,7 +560,7 @@ local function playAnim(name)
     local lastChar = nil
 
     activeConn = RunService.Heartbeat:Connect(function()
-        local char = LP.Character
+        local char = getAnimationCharacter()
         if not char then return end
 
         -- Rebuild motor cache when character changes (respawn)
@@ -701,22 +686,40 @@ do
 end
 
 -- ============================================================
---  START REANIMATION AFTER THE GUI EXISTS
---  A loader failure will no longer prevent the interface appearing.
+--  START UHHHHHH REANIMATION (REMOTE EVENT EXECUTION DISABLED)
 -- ============================================================
 task.spawn(function()
-    if statusLabel then statusLabel.Text = "Starting reanimation..." end
+    if statusLabel then statusLabel.Text = "Loading reanimation..." end
+
     local ok, err = pcall(function()
-        local source = game:HttpGet("https://scriptblox.com/raw/Universal-Script-My-World-ReAnimate-V40-4177")
-        local chunk, compileError = loadstring(source)
-        if not chunk then error(compileError or "Could not compile reanimation loader") end
+        local source = game:HttpGet("https://raw.githubusercontent.com/testing734/UhhhhhhModded/refs/heads/main/betabetafork")
+
+        -- The upstream file ends by calling d(). That function opens a remote
+        -- WebSocket listener which accepts and executes remotely supplied Lua.
+        -- Remove only that invocation; the reanimation implementation stays intact.
+        local unsafeCall = "\nend d()"
+        local cutAt = string.find(source, unsafeCall, 1, true)
+        if not cutAt then
+            error("Expected upstream ending was not found; refusing to run unpatched source")
+        end
+        source = string.sub(source, 1, cutAt - 1)
+            .. "\n-- d() intentionally not invoked: remote execution listener disabled.\n"
+
+        local chunk, compileError = loadstring(source, "UhhhhhhReanimate_Safe")
+        if not chunk then error(compileError or "Could not compile reanimation source") end
         chunk()
     end)
+
     if not ok then
         warn("[AnimGUI] Reanimation loader failed: " .. tostring(err))
-        if statusLabel then statusLabel.Text = "Loader error (see console)" end
+        if statusLabel then statusLabel.Text = "Reanimation error (see console)" end
         return
     end
-    task.wait(3)
-    if statusLabel then statusLabel.Text = "Ready" end
+
+    task.wait(2)
+    if getAnimationCharacter() then
+        if statusLabel then statusLabel.Text = "Reanimated clone ready" end
+    else
+        if statusLabel then statusLabel.Text = "Click Reanimate in Uhhhhhh menu" end
+    end
 end)
