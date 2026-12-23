@@ -468,7 +468,8 @@ local LP = Players.LocalPlayer
 
 -- Uhhhhhh exposes the visible reanimated clone here. LP.Character is hidden.
 local function getAnimationCharacter()
-    local api = _G.Uhhhhhh
+    -- The reanimator defines this exact global name (with a leading underscore).
+    local api = _G_Uhhhhhh
     local character = api and api.Character
     if character and character.Parent then return character end
     return nil
@@ -476,11 +477,8 @@ end
 
 -- R6 Pose name → Motor6D name mapping
 local JOINT_MAP = {
-    -- In R6, the Torso pose is applied through the RootJoint Motor6D
-    -- between HumanoidRootPart and Torso. HumanoidRootPart's baked pose
-    -- is usually identity and must not override the torso animation.
-    ["HumanoidRootPart"] = nil,
-    ["Torso"]            = "RootJoint",
+    ["HumanoidRootPart"] = "RootJoint",
+    ["Torso"]            = nil,
     ["Head"]             = "Neck",
     ["Right Arm"]        = "Right Shoulder",
     ["Left Arm"]         = "Left Shoulder",
