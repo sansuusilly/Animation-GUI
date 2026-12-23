@@ -476,8 +476,11 @@ end
 
 -- R6 Pose name → Motor6D name mapping
 local JOINT_MAP = {
-    ["HumanoidRootPart"] = "RootJoint",
-    ["Torso"]            = nil,           -- Torso itself has no single motor; driven via HRP
+    -- In R6, the Torso pose is applied through the RootJoint Motor6D
+    -- between HumanoidRootPart and Torso. HumanoidRootPart's baked pose
+    -- is usually identity and must not override the torso animation.
+    ["HumanoidRootPart"] = nil,
+    ["Torso"]            = "RootJoint",
     ["Head"]             = "Neck",
     ["Right Arm"]        = "Right Shoulder",
     ["Left Arm"]         = "Left Shoulder",
