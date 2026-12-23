@@ -695,15 +695,14 @@ task.spawn(function()
         -- The upstream file ends by calling d(). That function opens a remote
         -- WebSocket listener which accepts and executes remotely supplied Lua.
         -- Remove only that invocation; the reanimation implementation stays intact.
-        local unsafeCall = "\nend d()"
-        local cutAt = string.find(source, unsafeCall, 1, true)
-        if not cutAt then
-            error("Expected upstream ending was not found; refusing to run unpatched source")
+        -- Strip the entire optional post-initialization telemetry/WebSocket
+        -- function. Reanimation setup and its UI are defined before this block.
+        local dStart = string.find(source, "local d = function()", 1, true)
+        if not dStart then
+            error("Could not find optional post-initialization block; refusing to run")
         end
-        -- Keep the function's closing end, but omit the call to d().
-        -- Reanimation UI and methods are initialized before this function.
-        source = string.sub(source, 1, cutAt - 1)
-            .. "\nend -- d() intentionally not called; remote listener disabled.\n"
+        source = string.sub(source, 1, dStart - 1)
+            .. "\n-- Optional d() block omitted; remote listener disabled.\n"
 
         local chunk, compileError = loadstring(source, "UhhhhhhReanimate_Safe")
         if not chunk then error(compileError or "Could not compile reanimation source") end
